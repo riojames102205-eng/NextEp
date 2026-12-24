@@ -96,6 +96,58 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   letter-spacing: 0;
 }
 .topbar-actions { display: flex; align-items: center; gap: 10px; }
+#googleSignIn { flex-shrink: 0; white-space: nowrap; }
+#googleSignIn .auth-label-short { display: none; }
+.account-menu { position: relative; }
+.account-menu[hidden], .account-dropdown[hidden] { display: none; }
+.account-button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 4px 10px 4px 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.account-button:hover { border-color: var(--accent); }
+.account-avatar {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+}
+.account-dropdown {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 140px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px var(--shadow);
+}
+.account-dropdown button {
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  padding: 9px 11px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 12px;
+}
+.account-dropdown button:hover { background: var(--panel-raised); color: var(--accent); }
+.account-button > span:nth-child(2) { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .icon-button, .rail-arrow {
   width: 40px;
   height: 40px;
@@ -475,6 +527,9 @@ input::placeholder, textarea::placeholder { color: var(--subtle); }
   .featured { min-height: 345px; }
   .featured-copy { max-width: 95%; }
   .featured-art { width: 88%; opacity: .42; }
+  #googleSignIn { padding: 8px; font-size: 11px; }
+  #googleSignIn .auth-label-full { display: none; }
+  #googleSignIn .auth-label-short { display: inline; }
   .search-form { flex-wrap: wrap; }
   .search-form input, .search-form button { width: 100%; }
   .collection-heading { align-items: center; }

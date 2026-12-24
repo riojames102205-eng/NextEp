@@ -18,6 +18,15 @@
       <div class="topbar-actions">
         <button id="themeToggle" class="icon-button" type="button" aria-label="Switch to light mode" title="Switch theme"><span aria-hidden="true">☼</span></button>
         <button id="install" class="button button-quiet" type="button" hidden>Install app</button>
+        <button id="googleSignIn" class="button button-quiet" type="button"><span class="auth-label-full">Create account / Sign in</span><span class="auth-label-short">Google sign in</span></button>
+        <div id="accountMenu" class="account-menu" hidden>
+          <button id="accountButton" class="account-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="accountDropdown">
+            <span id="accountAvatar" class="account-avatar" aria-hidden="true">A</span><span id="accountName">Account</span><span aria-hidden="true">⌄</span>
+          </button>
+          <div id="accountDropdown" class="account-dropdown" hidden>
+            <button id="signOut" type="button">Sign out</button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -102,6 +111,16 @@
       <label>Your thoughts<textarea id="review" rows="3" maxlength="500" placeholder="Write a short review..."></textarea></label>
       <button class="button button-primary save-button" type="submit">Save to my collection</button>
       <p class="note">Saved privately in this browser on this device.</p>
+    </form>
+  </dialog>
+
+  <dialog id="nicknameDialog" class="dialog" aria-labelledby="nicknameTitle">
+    <form id="nicknameForm" class="dialog-form">
+      <div class="dialog-heading"><div><p class="eyebrow">WELCOME TO NEXTEP</p><h2 id="nicknameTitle">Choose your nickname</h2></div></div>
+      <p class="note">This name appears in your account menu and is saved with your watchlist.</p>
+      <label for="nickname">Nickname<input id="nickname" required maxlength="30" autocomplete="nickname" placeholder="What should we call you?"></label>
+      <button class="button button-primary save-button" type="submit">Save nickname</button>
+      <button id="nicknameSignOut" class="button button-quiet" type="button">Sign out instead</button>
     </form>
   </dialog>
 

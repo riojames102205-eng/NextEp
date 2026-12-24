@@ -15,8 +15,9 @@ Features
   screens, tap a poster to open the details sheet.
 - Switch between dark and light themes. The layout supports keyboard
   navigation and reduced-motion preferences.
-- Save collection data in this browser's localStorage. Data is not synced to
-  other devices.
+- Save collection data in this browser's localStorage or sign in with Google
+  to sync your watchlist and nickname in your private Google Drive app-data
+  folder.
 
 Run locally
 -----------
@@ -36,10 +37,10 @@ A Progressive Web App must be served from HTTPS or localhost to install.
 Offline and saved data
 ----------------------
 The app shell is cached for offline launch after it has been visited online.
-Catalog search and remote posters require an internet connection. Your
-collection is stored only in this browser and device. Clearing browser site
-data or using another browser/device can remove or hide it; there is no
-account or cloud sync.
+Catalog search and remote posters require an internet connection. Without
+Google sign-in, your collection is stored only in this browser and device.
+With Google sign-in, the watchlist and nickname are saved to your Google Drive
+app-data folder.
 
 The existing watchlog-items-v1 localStorage key is retained so existing
 WatchLog collections in this browser continue to be used by NextEp.
