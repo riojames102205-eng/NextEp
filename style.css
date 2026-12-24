@@ -440,6 +440,7 @@ input::placeholder, textarea::placeholder { color: var(--subtle); }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .dialog-heading h2 { margin: 5px 0 0; font-size: 25px; line-height: 1.2; overflow-wrap: anywhere; }
 .dialog-close { flex: 0 0 auto; font-size: 26px; }
+.auth-choice-buttons { display: grid; gap: 10px; }
 .dialog-form label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; }
 .dialog-form textarea { resize: vertical; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

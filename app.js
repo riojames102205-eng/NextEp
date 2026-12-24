@@ -639,10 +639,10 @@ async function connectDrive() {
     }
     const loaded = commitItems(cloud);
     renderAccount();
-    if (!driveNickname) openNicknameDialog();
-    else if (loaded) showToast('Signed in. Your list is loaded.');
+    if (loaded && driveNickname) showToast('Your list is loaded.');
+    openNicknameDialog();
   } else {
-    const copy = local.length && confirm('Save the list in this browser to your Google account? Cancel starts an empty list.');
+    const copy = local.length && confirm(`This browser already has ${local.length} saved title${local.length === 1 ? '' : 's'}. Copy them to your Google account? Choose Cancel to start with an empty list.`);
     driveNickname = '';
     commitItems(copy ? local : []);
     renderAccount();
@@ -660,6 +660,7 @@ function renderAccount() {
 
 function openNicknameDialog() {
   $('nickname').value = driveNickname;
+  $('nicknameTitle').textContent = driveNickname ? `Welcome back, ${driveNickname}` : 'Welcome! Create a nickname';
   $('nicknameDialog').showModal();
   $('nickname').focus();
 }
@@ -683,8 +684,19 @@ function setupGoogleSignIn() {
   let client;
   $('googleSignIn').addEventListener('click', () => {
     if (!GOOGLE_CLIENT_ID) return showToast('Accounts are not set up yet.');
+    $('authDialog').showModal();
+  });
+  const startGoogleAuth = () => {
+    if (!GOOGLE_CLIENT_ID) return showToast('Accounts are not set up yet.');
     if (!client) return showToast('Google is still loading. Try again.');
-    client.requestAccessToken();
+    $('authDialog').close();
+    client.requestAccessToken({ prompt: 'select_account' });
+  };
+  $('createAccount').addEventListener('click', startGoogleAuth);
+  $('signInAccount').addEventListener('click', startGoogleAuth);
+  $('authClose').addEventListener('click', () => $('authDialog').close());
+  $('authDialog').addEventListener('click', event => {
+    if (event.target === $('authDialog')) $('authDialog').close();
   });
   $('accountButton').addEventListener('click', () => {
     const dropdown = $('accountDropdown');
