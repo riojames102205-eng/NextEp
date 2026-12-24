@@ -83,6 +83,7 @@ function commitItems(nextItems) {
   }
   items = nextItems;
   render();
+  queueCloudSave();
   return true;
 }
 
@@ -567,3 +568,108 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     console.error('Service worker registration failed.', error);
   }));
 }
+
+function normalizeItems(list) {
+  return list.map((item, index) => ({
+    ...item,
+    id: String(item.id || `legacy-${index}`),
+    title: String(item.title || 'Untitled'),
+    type: String(item.type || 'Other'),
+    year: item.year == null ? '' : String(item.year),
+    status: String(item.status || 'Plan to Watch'),
+    rating: item.rating == null ? '' : String(item.rating),
+    poster: typeof item.poster === 'string' ? item.poster : '',
+    review: typeof item.review === 'string' ? item.review : ''
+  }));
+}
+
+// ---- Google sign-in: each person's list is saved in their own Google Drive ----
+const GOOGLE_CLIENT_ID = '780830417248-jb3nmfdcib8d5bv87rpuje57lvgvcmaq.apps.googleusercontent.com';
+const DRIVE_FILE = 'nextep-collection.json';
+let driveToken = '';
+let driveFileId = '';
+let cloudQueue = Promise.resolve();
+
+async function driveFetch(url, options = {}) {
+  const response = await fetch(url, { ...options, headers: { ...options.headers, Authorization: `Bearer ${driveToken}` } });
+  if (!response.ok) throw new Error(`Google Drive returned ${response.status}`);
+  return response;
+}
+
+async function uploadList() {
+  if (!driveFileId) {
+    const response = await driveFetch('https://www.googleapis.com/drive/v3/files', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: DRIVE_FILE, parents: ['appDataFolder'] })
+    });
+    driveFileId = (await response.json()).id;
+  }
+  await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(items)
+  });
+}
+
+function queueCloudSave() {
+  if (!driveToken) return;
+  cloudQueue = cloudQueue.then(uploadList).catch(error => {
+    console.error('Could not save to Google Drive.', error);
+    showToast('Not saved to Google. Sign in again.');
+  });
+}
+
+async function connectDrive() {
+  const query = new URLSearchParams({ spaces: 'appDataFolder', q: `name='${DRIVE_FILE}'`, fields: 'files(id)' });
+  const { files } = await (await driveFetch(`https://www.googleapis.com/drive/v3/files?${query}`)).json();
+  const local = readItems();
+  driveFileId = files[0]?.id || '';
+  if (driveFileId) {
+    const cloud = normalizeItems(await (await driveFetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`)).json());
+    const differs = local.length && JSON.stringify(local) !== JSON.stringify(cloud);
+    if (differs && !confirm('Load the list from your Google account? It replaces the list in this browser.')) {
+      driveToken = '';
+      return;
+    }
+    if (commitItems(cloud)) showToast('Signed in. Your list is loaded.');
+  } else {
+    const copy = local.length && confirm('Save the list in this browser to your Google account? Cancel starts an empty list.');
+    if (commitItems(copy ? local : [])) showToast('Account ready.');
+  }
+}
+
+function setupGoogleSignIn() {
+  let client;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'button button-quiet';
+  button.textContent = 'Create account / Sign in';
+  button.addEventListener('click', () => {
+    if (!GOOGLE_CLIENT_ID) return showToast('Accounts are not set up yet.');
+    if (!client) return showToast('Google is still loading. Try again.');
+    client.requestAccessToken();
+  });
+  document.querySelector('.topbar-actions').append(button);
+  if (!GOOGLE_CLIENT_ID) return;
+  const script = document.createElement('script');
+  script.src = 'https://accounts.google.com/gsi/client';
+  script.onload = () => {
+    client = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: 'https://www.googleapis.com/auth/drive.appdata',
+      callback: response => {
+        if (!response.access_token) return showToast('Sign-in was not completed.');
+        driveToken = response.access_token;
+        connectDrive().catch(error => {
+          driveToken = '';
+          console.error('Could not open Google Drive.', error);
+          showToast('Could not load your Google list.');
+        });
+      }
+    });
+  };
+  document.head.append(script);
+}
+
+setupGoogleSignIn();
