@@ -439,6 +439,19 @@ input::placeholder, textarea::placeholder { color: var(--subtle); }
 .dialog-form { display: grid; gap: 14px; padding: 25px; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .dialog-heading h2 { margin: 5px 0 0; font-size: 25px; line-height: 1.2; overflow-wrap: anywhere; }
+#add[hidden] { display: none; }
+.account-required {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  border: 1px dashed var(--line);
+  margin-top: 18px;
+  padding: 34px 18px;
+  background: var(--panel);
+  text-align: center;
+}
+.account-required[hidden], .collection-tools[hidden], .tabs[hidden], #collectionRows[hidden] { display: none; }
+.account-required p { margin: 0; color: var(--muted); }
 .dialog-close { flex: 0 0 auto; font-size: 26px; }
 .auth-choice-buttons { display: grid; gap: 10px; }
 .dialog-form label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; }

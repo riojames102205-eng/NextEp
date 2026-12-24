@@ -15,9 +15,9 @@ Features
   screens, tap a poster to open the details sheet.
 - Switch between dark and light themes. The layout supports keyboard
   navigation and reduced-motion preferences.
-- Save collection data in this browser's localStorage or sign in with Google
-  to sync your watchlist and nickname in your private Google Drive app-data
-  folder.
+- Sign in with Google to view and manage your collection. Your watchlist and
+  nickname sync to your private Google Drive app-data folder; signing out hides
+  the collection.
 
 Run locally
 -----------
@@ -37,10 +37,11 @@ A Progressive Web App must be served from HTTPS or localhost to install.
 Offline and saved data
 ----------------------
 The app shell is cached for offline launch after it has been visited online.
-Catalog search and remote posters require an internet connection. Without
-Google sign-in, your collection is stored only in this browser and device.
-With Google sign-in, the watchlist and nickname are saved to your Google Drive
-app-data folder.
+Catalog search, remote posters, and loading or syncing a collection require an
+internet connection. A Google sign-in is required to view and manage a
+collection. Your watchlist and nickname are saved to your Google Drive
+app-data folder and cached in the browser. Signing out hides the collection;
+signing back in loads the selected Google account's list.
 
-The existing watchlog-items-v1 localStorage key is retained so existing
-WatchLog collections in this browser continue to be used by NextEp.
+An older browser-only watchlist is not shown while signed out. When a Google
+account has no saved watchlist, NextEp can offer to import that older list.

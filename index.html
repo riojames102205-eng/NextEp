@@ -37,7 +37,7 @@
         <div class="section-heading">
           <div><p class="eyebrow">FIND YOUR NEXT STORY</p><h1 id="discoverTitle">Discover</h1></div>
         </div>
-        <p class="section-intro">Search movies and series, then save the ones you want to watch. NextEp helps you keep track; it does not stream video.</p>
+        <p class="section-intro">Search movies and series, then sign in with Google to save the ones you want to watch. NextEp helps you keep track; it does not stream video.</p>
         <form id="discoverForm" class="search-form" role="search">
           <label class="sr-only" for="onlineSearch">Search movies and series online</label>
           <input id="onlineSearch" type="search" placeholder="Search movies and series..." required maxlength="100" autocomplete="off">
@@ -53,6 +53,10 @@
           <button id="add" class="button button-outline" type="button">＋ Add title</button>
         </div>
         <p id="storageNotice" class="storage-message" role="alert" hidden></p>
+        <div id="collectionAuthNotice" class="account-required" hidden>
+          <p>Sign in with Google to view and manage your collection.</p>
+          <button id="collectionSignIn" class="button button-primary" type="button">Sign in / Create account</button>
+        </div>
         <div class="collection-tools">
           <label class="sr-only" for="search">Search your collection</label>
           <input id="search" type="search" placeholder="Search your collection..." autocomplete="off">
@@ -110,7 +114,7 @@
       <label>Poster image URL <span class="muted">(optional, HTTPS)</span><input id="poster" type="url" placeholder="https://example.com/poster.jpg"></label>
       <label>Your thoughts<textarea id="review" rows="3" maxlength="500" placeholder="Write a short review..."></textarea></label>
       <button class="button button-primary save-button" type="submit">Save to my collection</button>
-      <p class="note">Saved privately in this browser on this device.</p>
+      <p class="note">Saved to your Google account.</p>
     </form>
   </dialog>
 

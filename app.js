@@ -16,6 +16,8 @@ let searchTimer;
 let activeSearchController;
 let toastTimer;
 let storageIssue = '';
+let driveToken = '';
+let driveNickname = '';
 
 function escapeHTML(value = '') {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -68,6 +70,11 @@ function readItems() {
 }
 
 function commitItems(nextItems) {
+  if (!driveToken) {
+    showToast('Sign in with Google to save your collection.');
+    $('authDialog').showModal();
+    return false;
+  }
   if (storageIssue) {
     showToast('Saving is paused to protect your existing collection.');
     return false;
@@ -191,10 +198,17 @@ function updateRailControls() {
 }
 
 function render() {
-  const planned = items.filter(item => item.status === 'Plan to Watch').length;
-  const watched = items.filter(item => item.status === 'Completed').length;
-  $('total').textContent = String(items.length);
-  $('tabAllCount').textContent = String(items.length);
+  const signedIn = Boolean(driveToken);
+  const planned = signedIn ? items.filter(item => item.status === 'Plan to Watch').length : 0;
+  const watched = signedIn ? items.filter(item => item.status === 'Completed').length : 0;
+  const total = signedIn ? items.length : 0;
+  $('collectionAuthNotice').hidden = signedIn;
+  $('add').hidden = !signedIn;
+  document.querySelector('.collection-tools').hidden = !signedIn;
+  document.querySelector('.tabs').hidden = !signedIn;
+  $('collectionRows').hidden = !signedIn;
+  $('total').textContent = String(total);
+  $('tabAllCount').textContent = String(total);
   $('tabPlannedCount').textContent = String(planned);
   $('tabWatchedCount').textContent = String(watched);
   renderFeatured();
@@ -217,6 +231,11 @@ function setActiveTab(tab, focus = false) {
 }
 
 function openForm(item = null) {
+  if (!driveToken) {
+    showToast('Sign in with Google to manage your collection.');
+    $('authDialog').showModal();
+    return;
+  }
   form.reset();
   $('id').value = item?.id || '';
   $('modalTitle').textContent = item ? 'Edit title' : 'Add a title';
@@ -463,7 +482,6 @@ function loadTheme() {
   }
 }
 
-items = readItems();
 loadTheme();
 render();
 document.addEventListener('click', handleClick);
@@ -586,9 +604,7 @@ function normalizeItems(list) {
 // ---- Google sign-in: each person's list is saved in their own Google Drive ----
 const GOOGLE_CLIENT_ID = '780830417248-jb3nmfdcib8d5bv87rpuje57lvgvcmaq.apps.googleusercontent.com';
 const DRIVE_FILE = 'nextep-collection.json';
-let driveToken = '';
 let driveFileId = '';
-let driveNickname = '';
 let cloudQueue = Promise.resolve();
 
 async function driveFetch(url, options = {}) {
@@ -614,17 +630,18 @@ async function uploadList() {
 }
 
 function queueCloudSave() {
-  if (!driveToken) return;
-  cloudQueue = cloudQueue.then(uploadList).catch(error => {
+  if (!driveToken) return Promise.resolve(false);
+  cloudQueue = cloudQueue.then(uploadList).then(() => true).catch(error => {
     console.error('Could not save to Google Drive.', error);
     showToast('Not saved to Google. Sign in again.');
+    return false;
   });
+  return cloudQueue;
 }
 
 async function connectDrive() {
   const query = new URLSearchParams({ spaces: 'appDataFolder', q: `name='${DRIVE_FILE}'`, fields: 'files(id)' });
   const { files } = await (await driveFetch(`https://www.googleapis.com/drive/v3/files?${query}`)).json();
-  const local = readItems();
   driveFileId = files[0]?.id || '';
   if (driveFileId) {
     const saved = await (await driveFetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`)).json();
@@ -632,19 +649,20 @@ async function connectDrive() {
     if (!Array.isArray(savedItems)) throw new Error('Google Drive watchlist has an unexpected format.');
     driveNickname = typeof saved.nickname === 'string' ? saved.nickname.trim() : '';
     const cloud = normalizeItems(savedItems);
-    const differs = local.length && JSON.stringify(local) !== JSON.stringify(cloud);
-    if (differs && !confirm('Load the list from your Google account? It replaces the list in this browser.')) {
-      clearDriveSession(false);
-      return;
-    }
     const loaded = commitItems(cloud);
     renderAccount();
-    if (loaded && driveNickname) showToast('Your list is loaded.');
-    openNicknameDialog();
+    if (driveNickname) {
+      if (loaded) showToast('Your list is loaded.');
+    } else {
+      openNicknameDialog();
+    }
   } else {
-    const copy = local.length && confirm(`This browser already has ${local.length} saved title${local.length === 1 ? '' : 's'}. Copy them to your Google account? Choose Cancel to start with an empty list.`);
+    const local = readItems();
+    const copy = local.length && confirm(`This browser already has ${local.length} saved title${local.length === 1 ? '' : 's'}. Copy them to your Google account? Choose Cancel to start with an empty collection.`);
     driveNickname = '';
-    commitItems(copy ? local : []);
+    items = copy ? local : [];
+    render();
+    queueCloudSave();
     renderAccount();
     openNicknameDialog();
   }
@@ -670,10 +688,12 @@ function clearDriveSession(notify = true) {
   driveToken = '';
   driveFileId = '';
   driveNickname = '';
+  items = [];
   $('accountDropdown').hidden = true;
   $('accountButton').setAttribute('aria-expanded', 'false');
   if ($('nicknameDialog').open) $('nicknameDialog').close();
   renderAccount();
+  render();
   if (token && window.google?.accounts?.oauth2) {
     window.google.accounts.oauth2.revoke(token, () => {});
   }
@@ -686,6 +706,7 @@ function setupGoogleSignIn() {
     if (!GOOGLE_CLIENT_ID) return showToast('Accounts are not set up yet.');
     $('authDialog').showModal();
   });
+  $('collectionSignIn').addEventListener('click', () => $('googleSignIn').click());
   const startGoogleAuth = () => {
     if (!GOOGLE_CLIENT_ID) return showToast('Accounts are not set up yet.');
     if (!client) return showToast('Google is still loading. Try again.');
@@ -705,7 +726,7 @@ function setupGoogleSignIn() {
   });
   $('signOut').addEventListener('click', () => clearDriveSession());
   $('nicknameSignOut').addEventListener('click', () => clearDriveSession());
-  $('nicknameForm').addEventListener('submit', event => {
+  $('nicknameForm').addEventListener('submit', async event => {
     event.preventDefault();
     const nickname = $('nickname').value.trim();
     if (!nickname) {
@@ -714,10 +735,15 @@ function setupGoogleSignIn() {
       return;
     }
     $('nickname').setCustomValidity('');
+    const previousNickname = driveNickname;
     driveNickname = nickname;
     renderAccount();
+    if (!await queueCloudSave()) {
+      driveNickname = previousNickname;
+      renderAccount();
+      return;
+    }
     $('nicknameDialog').close();
-    queueCloudSave();
     showToast('Nickname saved.');
   });
   $('nickname').addEventListener('input', () => $('nickname').setCustomValidity(''));

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nextep-shell-v12';
+const CACHE_NAME = 'nextep-shell-v14';
 const APP_SHELL = [
   './',
   './index.html',
