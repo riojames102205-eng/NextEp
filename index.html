@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="NextEp is your personal movie and series watchlist. Track what you plan to watch and rate what you have seen.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>NextEp — Your watching diary</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="NextEp home"><span class="brand-mark" aria-hidden="true">N</span><span>NEXTEP</span></a>
+      <div class="topbar-actions">
+        <button id="themeToggle" class="icon-button" type="button" aria-label="Switch to light mode" title="Switch theme"><span aria-hidden="true">☼</span></button>
+        <button id="install" class="button button-quiet" type="button" hidden>Install app</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="featured" class="featured" aria-label="Featured from your collection"></section>
+
+      <section class="discover section-block" aria-labelledby="discoverTitle">
+        <div class="section-heading">
+          <div><p class="eyebrow">FIND YOUR NEXT STORY</p><h1 id="discoverTitle">Discover</h1></div>
+        </div>
+        <p class="section-intro">Search movies and series, then save the ones you want to watch. NextEp helps you keep track; it does not stream video.</p>
+        <form id="discoverForm" class="search-form" role="search">
+          <label class="sr-only" for="onlineSearch">Search movies and series online</label>
+          <input id="onlineSearch" type="search" placeholder="Search movies and series..." required maxlength="100" autocomplete="off">
+          <button class="button button-primary" type="submit">Search</button>
+        </form>
+        <p id="searchMessage" class="status-message" role="status" aria-live="polite"></p>
+        <div id="results" class="search-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="collection section-block" aria-labelledby="collectionTitle">
+        <div class="section-heading collection-heading">
+          <div><p class="eyebrow">YOUR LIBRARY</p><h2 id="collectionTitle">My collection <span id="total" class="count">0</span></h2></div>
+          <button id="add" class="button button-outline" type="button">＋ Add title</button>
+        </div>
+        <p id="storageNotice" class="storage-message" role="alert" hidden></p>
+        <div class="collection-tools">
+          <label class="sr-only" for="search">Search your collection</label>
+          <input id="search" type="search" placeholder="Search your collection..." autocomplete="off">
+          <label class="sr-only" for="typeFilter">Filter by type</label>
+          <select id="typeFilter">
+            <option value="All types">All types</option><option>K-Drama</option><option>Anime</option><option>TV Series</option><option>Movie</option><option>Other</option>
+          </select>
+          <label class="sr-only" for="statusFilter">Filter by status</label>
+          <select id="statusFilter">
+            <option value="All statuses">All statuses</option><option value="Plan to Watch">Planned</option><option>Watching</option><option>Completed</option>
+          </select>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Collection status">
+          <button class="tab" id="tab-all" type="button" role="tab" aria-selected="true" aria-controls="collectionRows" data-tab="all">All <span id="tabAllCount">0</span></button>
+          <button class="tab" id="tab-planned" type="button" role="tab" aria-selected="false" aria-controls="collectionRows" data-tab="planned" tabindex="-1">Planned <span id="tabPlannedCount">0</span></button>
+          <button class="tab" id="tab-watched" type="button" role="tab" aria-selected="false" aria-controls="collectionRows" data-tab="watched" tabindex="-1">Watched <span id="tabWatchedCount">0</span></button>
+        </div>
+        <div id="collectionRows" role="tabpanel" aria-labelledby="tab-all">
+          <section class="rail-section" id="planningSection" aria-labelledby="planningTitle">
+            <div class="rail-heading"><h3 id="planningTitle">Continue Planning</h3><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="planningRail" data-direction="-1" aria-label="Scroll Continue Planning left">←</button><button class="rail-arrow" type="button" data-scroll="planningRail" data-direction="1" aria-label="Scroll Continue Planning right">→</button></div></div>
+            <div class="rail-viewport"><div id="planningRail" class="poster-rail"></div></div>
+          </section>
+          <section class="rail-section" id="watchingSection" aria-labelledby="watchingTitle">
+            <div class="rail-heading"><h3 id="watchingTitle">Continue Watching</h3><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="watchingRail" data-direction="-1" aria-label="Scroll Continue Watching left">←</button><button class="rail-arrow" type="button" data-scroll="watchingRail" data-direction="1" aria-label="Scroll Continue Watching right">→</button></div></div>
+            <div class="rail-viewport"><div id="watchingRail" class="poster-rail"></div></div>
+          </section>
+          <section class="rail-section" id="watchedSection" aria-labelledby="watchedTitle">
+            <div class="rail-heading"><h3 id="watchedTitle">Watched</h3><div class="rail-controls"><button class="rail-arrow" type="button" data-scroll="watchedRail" data-direction="-1" aria-label="Scroll Watched left">←</button><button class="rail-arrow" type="button" data-scroll="watchedRail" data-direction="1" aria-label="Scroll Watched right">→</button></div></div>
+            <div class="rail-viewport"><div id="watchedRail" class="poster-rail"></div></div>
+          </section>
+          <div id="empty" class="empty-state" hidden>
+            <div class="empty-mark" aria-hidden="true">N</div><h3>Your collection is waiting.</h3>
+            <p>Add a title or try a different search or filter.</p><button id="addEmpty" class="button button-outline" type="button">Add your first title</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><span>NEXTEP</span><span>YOUR STORIES, YOUR NEXT EPISODE.</span></footer>
+  </div>
+
+  <dialog id="editDialog" class="dialog" aria-labelledby="modalTitle">
+    <form id="form" class="dialog-form">
+      <div class="dialog-heading"><div><p class="eyebrow">YOUR LIBRARY</p><h2 id="modalTitle">Add a title</h2></div><button type="button" class="icon-button dialog-close" data-close-dialog="editDialog" aria-label="Close edit dialog">×</button></div>
+      <input id="id" type="hidden">
+      <label>Title<input id="title" required maxlength="90" placeholder="e.g. Queen of Tears or Frieren"></label>
+      <div class="form-row">
+        <label>Type<select id="type"><option>K-Drama</option><option>Anime</option><option>TV Series</option><option>Movie</option><option>Other</option></select></label>
+        <label>Release year<input id="year" type="number" min="1888" max="2100" placeholder="2024"></label>
+      </div>
+      <div class="form-row">
+        <label>Status<select id="status"><option value="Plan to Watch">Planned</option><option>Watching</option><option>Completed</option></select></label>
+        <label>Rating<select id="rating"><option value="">Not rated</option><option>10</option><option>9</option><option>8</option><option>7</option><option>6</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+      </div>
+      <label>Poster image URL <span class="muted">(optional, HTTPS)</span><input id="poster" type="url" placeholder="https://example.com/poster.jpg"></label>
+      <label>Your thoughts<textarea id="review" rows="3" maxlength="500" placeholder="Write a short review..."></textarea></label>
+      <button class="button button-primary save-button" type="submit">Save to my collection</button>
+      <p class="note">Saved privately in this browser on this device.</p>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="dialog detail-sheet" aria-labelledby="detailTitle">
+    <div id="detailContent"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "NextEp \u2014 Your Watching Diary",
+  "short_name": "NextEp",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10110f",
+  "theme_color": "#10110f",
+  "description": "Track your movies and series, plan your next watch, and rate the stories you have seen.",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
