@@ -18,6 +18,7 @@ let toastTimer;
 let storageIssue = '';
 let driveToken = '';
 let driveNickname = '';
+let authIntent = 'signin';
 
 function escapeHTML(value = '') {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -643,6 +644,16 @@ async function connectDrive() {
   const query = new URLSearchParams({ spaces: 'appDataFolder', q: `name='${DRIVE_FILE}'`, fields: 'files(id)' });
   const { files } = await (await driveFetch(`https://www.googleapis.com/drive/v3/files?${query}`)).json();
   driveFileId = files[0]?.id || '';
+  if (driveFileId && authIntent === 'create') {
+    clearDriveSession(false);
+    showAuthMessage('A NextEp account already exists for this Google account. Choose Sign in instead.');
+    return;
+  }
+  if (!driveFileId && authIntent === 'signin') {
+    clearDriveSession(false);
+    showAuthMessage('No NextEp account was found for this Google account. Choose Create account to get started.');
+    return;
+  }
   if (driveFileId) {
     const saved = await (await driveFetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`)).json();
     const savedItems = Array.isArray(saved) ? saved : saved?.items;
@@ -651,21 +662,23 @@ async function connectDrive() {
     const cloud = normalizeItems(savedItems);
     const loaded = commitItems(cloud);
     renderAccount();
-    if (driveNickname) {
-      if (loaded) showToast('Your list is loaded.');
-    } else {
-      openNicknameDialog();
-    }
+    if (loaded && driveNickname) showToast('Your list is loaded.');
+    openNicknameDialog();
   } else {
     const local = readItems();
     const copy = local.length && confirm(`This browser already has ${local.length} saved title${local.length === 1 ? '' : 's'}. Copy them to your Google account? Choose Cancel to start with an empty collection.`);
     driveNickname = '';
     items = copy ? local : [];
     render();
-    queueCloudSave();
     renderAccount();
     openNicknameDialog();
   }
+}
+
+function showAuthMessage(message) {
+  $('authMessage').textContent = message;
+  $('authMessage').hidden = false;
+  $('authDialog').showModal();
 }
 
 function renderAccount() {
@@ -677,10 +690,18 @@ function renderAccount() {
 }
 
 function openNicknameDialog() {
-  $('nickname').value = driveNickname;
-  $('nicknameTitle').textContent = driveNickname ? `Welcome back, ${driveNickname}` : 'Welcome! Create a nickname';
+  const hasNickname = Boolean(driveNickname);
+  $('nickname').value = '';
+  $('nickname').required = !hasNickname;
+  $('nickname').disabled = hasNickname;
+  $('nicknameDisplay').textContent = driveNickname;
+  $('nicknameDisplay').hidden = !hasNickname;
+  $('nicknameField').hidden = hasNickname;
+  $('nicknameSave').hidden = hasNickname;
+  $('nicknameOkay').hidden = !hasNickname;
+  $('nicknameTitle').textContent = hasNickname ? `Welcome back, ${driveNickname}` : 'Welcome! Create a nickname';
   $('nicknameDialog').showModal();
-  $('nickname').focus();
+  if (!hasNickname) $('nickname').focus();
 }
 
 function clearDriveSession(notify = true) {
@@ -704,17 +725,19 @@ function setupGoogleSignIn() {
   let client;
   $('googleSignIn').addEventListener('click', () => {
     if (!GOOGLE_CLIENT_ID) return showToast('Accounts are not set up yet.');
+    $('authMessage').hidden = true;
     $('authDialog').showModal();
   });
   $('collectionSignIn').addEventListener('click', () => $('googleSignIn').click());
-  const startGoogleAuth = () => {
+  const startGoogleAuth = intent => {
     if (!GOOGLE_CLIENT_ID) return showToast('Accounts are not set up yet.');
     if (!client) return showToast('Google is still loading. Try again.');
+    authIntent = intent;
     $('authDialog').close();
     client.requestAccessToken({ prompt: 'select_account' });
   };
-  $('createAccount').addEventListener('click', startGoogleAuth);
-  $('signInAccount').addEventListener('click', startGoogleAuth);
+  $('createAccount').addEventListener('click', () => startGoogleAuth('create'));
+  $('signInAccount').addEventListener('click', () => startGoogleAuth('signin'));
   $('authClose').addEventListener('click', () => $('authDialog').close());
   $('authDialog').addEventListener('click', event => {
     if (event.target === $('authDialog')) $('authDialog').close();
@@ -726,6 +749,7 @@ function setupGoogleSignIn() {
   });
   $('signOut').addEventListener('click', () => clearDriveSession());
   $('nicknameSignOut').addEventListener('click', () => clearDriveSession());
+  $('nicknameOkay').addEventListener('click', () => $('nicknameDialog').close());
   $('nicknameForm').addEventListener('submit', async event => {
     event.preventDefault();
     const nickname = $('nickname').value.trim();

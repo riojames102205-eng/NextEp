@@ -439,6 +439,26 @@ input::placeholder, textarea::placeholder { color: var(--subtle); }
 .dialog-form { display: grid; gap: 14px; padding: 25px; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .dialog-heading h2 { margin: 5px 0 0; font-size: 25px; line-height: 1.2; overflow-wrap: anywhere; }
+.auth-message {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 11px 13px;
+  background: var(--panel-raised);
+  color: var(--text);
+  font-size: 13px;
+}
+.auth-message[hidden], .nickname-display[hidden], #nicknameField[hidden], #nicknameSave[hidden], #nicknameOkay[hidden] { display: none; }
+.nickname-display {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 14px;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
 #add[hidden] { display: none; }
 .account-required {
   display: grid;

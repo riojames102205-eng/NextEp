@@ -122,6 +122,7 @@
     <div class="dialog-form">
       <div class="dialog-heading"><div><p class="eyebrow">YOUR NEXTEP ACCOUNT</p><h2 id="authTitle">Create or sign in</h2></div><button id="authClose" type="button" class="icon-button dialog-close" aria-label="Close account dialog">×</button></div>
       <p class="note">Choose an option to continue with Google.</p>
+      <p id="authMessage" class="auth-message" role="status" hidden></p>
       <div class="auth-choice-buttons">
         <button id="createAccount" class="button button-primary" type="button">Create account with Google</button>
         <button id="signInAccount" class="button button-outline" type="button">Sign in with Google</button>
@@ -133,9 +134,11 @@
     <form id="nicknameForm" class="dialog-form">
       <div class="dialog-heading"><div><p class="eyebrow">WELCOME TO NEXTEP</p><h2 id="nicknameTitle">Choose your nickname</h2></div></div>
       <p class="note">This name appears in your account menu and is saved with your watchlist.</p>
-      <label for="nickname">Nickname<input id="nickname" required maxlength="30" autocomplete="nickname" placeholder="What should we call you?"></label>
-      <button class="button button-primary save-button" type="submit">Save nickname</button>
-      <button id="nicknameSignOut" class="button button-quiet" type="button">Sign out instead</button>
+      <p id="nicknameDisplay" class="nickname-display" hidden></p>
+      <label id="nicknameField" for="nickname">Nickname<input id="nickname" required maxlength="30" autocomplete="nickname" placeholder="What should we call you?"></label>
+      <button id="nicknameSave" class="button button-primary save-button" type="submit">Save nickname</button>
+      <button id="nicknameOkay" class="button button-primary save-button" type="button" hidden>Okay</button>
+      <button id="nicknameSignOut" class="button button-quiet" type="button">Sign out</button>
     </form>
   </dialog>
 
