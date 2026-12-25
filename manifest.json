@@ -3,8 +3,8 @@
   "short_name": "NextEp",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#10110f",
-  "theme_color": "#10110f",
+  "background_color": "#080809",
+  "theme_color": "#080809",
   "description": "Track your movies and series, plan your next watch, and rate the stories you have seen.",
   "icons": [
     {

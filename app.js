@@ -1,8 +1,8 @@
 const STORAGE_KEY = 'watchlog-items-v1';
-const THEME_KEY = 'nextep-theme-v1';
 const CATALOG = 'https://v3-cinemeta.strem.io/catalog';
 const VALID_STATUSES = ['Plan to Watch', 'Watching', 'Completed'];
 const VALID_TYPES = ['K-Drama', 'Anime', 'TV Series', 'Movie', 'Other'];
+const CTA_ARROW_ICON = '<svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"></path></svg>';
 const $ = id => document.getElementById(id);
 
 const editDialog = $('editDialog');
@@ -124,14 +124,43 @@ function itemBucket(item) {
 }
 
 function renderFeatured() {
-  const host = $('featured');
+  const host = $('featuredContent');
   const item = items.find(entry => entry.status === 'Plan to Watch') || items[0];
   if (!item) {
-    host.innerHTML = `<div class="featured-copy"><p class="eyebrow">YOUR NEXT STORY STARTS HERE</p><h2>Make room for<br><span>what's next.</span></h2><p>Add a title to your collection and keep your next watch close.</p><button class="button button-primary" type="button" data-open-form>＋ Add a title</button></div><div class="featured-art" aria-hidden="true"><span>N</span></div>`;
+    host.innerHTML = `<div class="featured-copy"><p class="eyebrow">YOUR NEXT STORY STARTS HERE</p><h2>Make room for<br><span>what's next.</span></h2><p>Add a title to your collection and keep your next watch close.</p><button class="button button-primary cta-glow" type="button" data-open-form><span>＋ Add a title</span>${CTA_ARROW_ICON}</button></div><div class="featured-art" aria-hidden="true"><span>N</span></div>`;
     return;
   }
   const poster = safeImageURL(item.poster);
-  host.innerHTML = `<div class="featured-copy"><p class="eyebrow">PICKED FROM YOUR COLLECTION</p><h2>${escapeHTML(item.title)}</h2><p class="featured-meta">${escapeHTML(item.type)}${item.year ? ` <span aria-hidden="true">·</span> ${escapeHTML(item.year)}` : ''} <span class="featured-status">${escapeHTML(item.status)}</span></p><div class="featured-actions"><button class="button button-primary" type="button" data-open-details="${escapeHTML(item.id)}">View details</button>${item.status !== 'Completed' ? `<button class="button button-quiet" type="button" data-mark-watched="${escapeHTML(item.id)}">Mark watched</button>` : ''}</div></div><div class="featured-art">${poster ? `<img src="${escapeHTML(poster)}" alt="" fetchpriority="high">` : '<span aria-hidden="true">N</span>'}<div class="featured-art-shade" aria-hidden="true"></div></div>`;
+  host.innerHTML = `<div class="featured-copy"><p class="eyebrow">PICKED FROM YOUR COLLECTION</p><h2>${escapeHTML(item.title)}</h2><p class="featured-meta">${escapeHTML(item.type)}${item.year ? ` <span aria-hidden="true">·</span> ${escapeHTML(item.year)}` : ''} <span class="featured-status">${escapeHTML(item.status)}</span></p><div class="featured-actions"><button class="button button-primary cta-glow" type="button" data-open-details="${escapeHTML(item.id)}"><span>View details</span>${CTA_ARROW_ICON}</button>${item.status !== 'Completed' ? `<button class="button button-quiet" type="button" data-mark-watched="${escapeHTML(item.id)}">Mark watched</button>` : ''}</div></div><div class="featured-art">${poster ? `<img src="${escapeHTML(poster)}" alt="" fetchpriority="high">` : '<span aria-hidden="true">N</span>'}<div class="featured-art-shade" aria-hidden="true"></div></div>`;
+}
+
+async function initTubesBackground() {
+  const canvas = $('tubesCanvas');
+  const host = $('featured');
+  if (!canvas || !('WebGLRenderingContext' in window)) return;
+
+  try {
+    const { default: TubesCursor } = await import('https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js');
+    const app = TubesCursor(canvas, {
+      tubes: {
+        colors: ['#ef233c', '#ff526b', '#8f1022'],
+        lights: {
+          intensity: 200,
+          colors: ['#ef233c', '#ff526b', '#ff193d', '#ff867a']
+        }
+      }
+    });
+
+    host.addEventListener('click', event => {
+      if (event.target instanceof Element && event.target.closest('button, a')) return;
+      const colors = count => Array.from({ length: count }, () =>
+        `#${Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')}`);
+      app.tubes.setColors(colors(3));
+      app.tubes.setLightsColors(colors(4));
+    });
+  } catch (error) {
+    console.warn('Interactive tubes background could not be loaded.', error);
+  }
 }
 
 function renderCard(item, options = {}) {
@@ -452,40 +481,27 @@ function handleClick(event) {
     const viewport = rail.parentElement;
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     viewport.scrollBy({ left: Number(target.dataset.direction) * viewport.clientWidth * 0.8, behavior });
-  } else if (target.id === 'themeToggle') {
-    toggleTheme();
   }
 }
 
-function toggleTheme() {
-  const light = document.documentElement.dataset.theme !== 'light';
-  document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  document.querySelector('meta[name="theme-color"]').content = light ? '#f4f2ed' : '#10110f';
-  $('themeToggle').setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} mode`);
-  $('themeToggle').innerHTML = light ? '<span aria-hidden="true">☾</span>' : '<span aria-hidden="true">☼</span>';
-  try {
-    localStorage.setItem(THEME_KEY, light ? 'light' : 'dark');
-  } catch (error) {
-    console.error('Could not save the theme preference.', error);
-  }
-}
-
-function loadTheme() {
-  try {
-    if (localStorage.getItem(THEME_KEY) === 'light') {
-      document.documentElement.dataset.theme = 'light';
-      document.querySelector('meta[name="theme-color"]').content = '#f4f2ed';
-      $('themeToggle').setAttribute('aria-label', 'Switch to dark mode');
-      $('themeToggle').innerHTML = '<span aria-hidden="true">☾</span>';
-    }
-  } catch (error) {
-    console.error('Could not read the theme preference.', error);
-  }
-}
-
-loadTheme();
 render();
+initTubesBackground();
 document.addEventListener('click', handleClick);
+document.addEventListener('pointermove', event => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest('.cta-glow');
+  if (!button) return;
+  const bounds = button.getBoundingClientRect();
+  button.style.setProperty('--pointer-x', `${event.clientX - bounds.left}px`);
+  button.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`);
+});
+document.addEventListener('pointerout', event => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest('.cta-glow');
+  if (!button || (event.relatedTarget instanceof Node && button.contains(event.relatedTarget))) return;
+  button.style.removeProperty('--pointer-x');
+  button.style.removeProperty('--pointer-y');
+});
 
 ['add', 'addEmpty'].forEach(id => $(id).addEventListener('click', () => openForm()));
 $('form').addEventListener('submit', event => {

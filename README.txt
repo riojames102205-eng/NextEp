@@ -13,7 +13,12 @@ Features
 - Rate titles from 1 to 10, add a review, and edit or remove saved titles.
 - Browse poster rows, use the featured title, and open title details. On touch
   screens, tap a poster to open the details sheet.
-- Switch between dark and light themes. The layout supports keyboard
+- The featured banner includes an interactive neon-tube background when online
+  in a WebGL-capable browser. Move the pointer to interact and click the banner
+  background to randomize its colors. The effect is optional; the rest of the
+  app works without it.
+- The featured action includes a pointer-tracking glow and an animated arrow.
+- NextEp uses a fixed dark red-noir theme. The layout supports keyboard
   navigation and reduced-motion preferences.
 - Sign in with Google to view and manage your collection. Your watchlist and
   nickname sync to your private Google Drive app-data folder; signing out hides
